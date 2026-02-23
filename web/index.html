@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tower Defense</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="playerSetup" class="setup-overlay">
+    <div class="setup-card">
+      <h1>Spielerprofil</h1>
+      <p>Lege deinen Namen fest. Das Profil wird an Cookie + aktuelle IP gebunden.</p>
+      <label for="playerNameInput">Spielername</label>
+      <input id="playerNameInput" maxlength="20" autocomplete="off" placeholder="z. B. TowerMaster">
+
+      <label for="modeSelect">Modus</label>
+      <select id="modeSelect">
+        <option value="casual">Casual (Meta-Boni aktiv)</option>
+        <option value="ranked">Ranked (keine Meta-Boni)</option>
+      </select>
+
+      <label for="mapSelect">Karte</label>
+      <select id="mapSelect">
+        <option value="classic">Classic Route</option>
+        <option value="zigzag">Zigzag Canyon</option>
+        <option value="cross">Crossroads</option>
+      </select>
+
+      <p id="metaInfo" class="muted"></p>
+      <div id="metaUpgrades" class="upgrade-grid"></div>
+      <button id="setPlayerBtn" class="action-btn">Profil setzen & Spiel starten</button>
+      <p id="setupStatus" class="muted"></p>
+    </div>
+  </div>
+
+  <main class="app">
+    <section class="hud">
+      <div class="stat"><span>Gold</span><strong id="gold">0</strong></div>
+      <div class="stat"><span>Base HP</span><strong id="baseHp">0</strong></div>
+      <div class="stat"><span>Wave</span><strong id="wave">0</strong></div>
+      <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+      <div class="stat"><span>Best</span><strong id="best">0</strong></div>
+      <div class="stat"><span>Energie</span><strong id="energy">0</strong></div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2>Gebaeude</h2>
+        <div id="buildings" class="buildings"></div>
+      </aside>
+
+      <section class="center">
+        <section class="controls">
+          <button id="startWaveBtn" class="action-btn">Start Wave</button>
+          <button id="restartBtn" class="action-btn secondary">Restart</button>
+          <button id="pauseBtn" class="action-btn secondary">Pause</button>
+          <button id="speedBtn" class="action-btn">Speed 1x</button>
+          <button id="autoWaveBtn" class="action-btn">Auto-Wave: An</button>
+          <button id="mapBtn" class="action-btn">Map: Classic</button>
+          <button id="soundBtn" class="action-btn">Sound: An</button>
+          <button id="meteorBtn" class="ability-btn">Meteoriten-Schwarm</button>
+          <button id="blizzardBtn" class="ability-btn">Blizzard</button>
+          <p id="netStatus" class="net">Nakama: verbinde...</p>
+        </section>
+
+        <div id="bossWarning" class="boss-warning hidden"></div>
+
+        <section class="stage-wrap">
+          <canvas id="game" width="960" height="540" aria-label="tower defense stage"></canvas>
+          <div id="overlay" class="overlay hidden">
+            <h2>Game Over</h2>
+            <p id="overlayText"></p>
+            <button id="overlayRestart" class="action-btn">Noch mal</button>
+          </div>
+        </section>
+
+        <p class="help">Hotkeys: <code>1-9</code> Turmwahl, <code>U</code> Upgrade, <code>V</code> Verkauf, <code>T</code> Targeting, <code>Space</code> Pause, <code>G</code> Speed, <code>K</code> Map, <code>O</code> Sound. Tippe/Klicke auf Turm fuer Details.</p>
+      </section>
+
+      <aside class="panel stack">
+        <section>
+          <h2>Naechste Wave</h2>
+          <div id="wavePanel" class="wave-panel">
+            <p class="muted">Noch keine Welle gestartet.</p>
+          </div>
+        </section>
+
+        <section>
+          <h2>Upgrades</h2>
+          <div id="upgradePanel" class="upgrade-panel">
+            <p class="muted">Kein Gebaeude ausgewaehlt.</p>
+          </div>
+        </section>
+
+        <section>
+          <h2>Leaderboard</h2>
+          <div id="leaderboardPanel" class="leaderboard-panel">
+            <p class="muted">Lade Scores...</p>
+          </div>
+        </section>
+
+        <section>
+          <h2>Run-Ziele</h2>
+          <div id="missionPanel" class="mission-panel">
+            <p class="muted">Noch keine Mission aktiv.</p>
+          </div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script src="/game.js"></script>
+</body>
+</html>

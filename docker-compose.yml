@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: td_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nakama}
+      POSTGRES_USER: ${POSTGRES_USER:-nakama}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdbpassword}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nakama} -d ${POSTGRES_DB:-nakama}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  nakama-migrate:
+    image: heroiclabs/nakama:3.22.0
+    container_name: td_nakama_migrate
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -ecx
+      - >-
+        /nakama/nakama migrate up
+        --database.address ${POSTGRES_USER:-nakama}:${POSTGRES_PASSWORD:-localdbpassword}@postgres:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-nakama}?sslmode=disable
+
+  nakama:
+    image: heroiclabs/nakama:3.22.0
+    container_name: td_nakama
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nakama-migrate:
+        condition: service_completed_successfully
+    entrypoint:
+      - /bin/sh
+      - -ecx
+      - >-
+        exec /nakama/nakama
+        --name td-nakama
+        --database.address ${POSTGRES_USER:-nakama}:${POSTGRES_PASSWORD:-localdbpassword}@postgres:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-nakama}?sslmode=disable
+        --session.token_expiry_sec 7200
+        --socket.server_key ${NAKAMA_SERVER_KEY:-devkey}
+        --runtime.path /nakama/data/modules
+        --logger.level INFO
+    expose:
+      - "7349"
+      - "7350"
+      - "7351"
+    ports:
+      - "${NAKAMA_HTTP_PORT:-7350}:7350"
+      - "${NAKAMA_CONSOLE_PORT:-7351}:7351"
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: td_web
+    restart: unless-stopped
+    depends_on:
+      - nakama
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${WEB_PORT:-1400}:1400"
+
+volumes:
+  postgres_data:
